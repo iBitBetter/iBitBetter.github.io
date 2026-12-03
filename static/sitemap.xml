@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://ibitbetter.space/about.html</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://ibitbetter.space/douban-ebook-plus-landing.html</loc>
     <lastmod>2026-07-17</lastmod>
     <changefreq>monthly</changefreq>
@@ -15,12 +21,6 @@
   <url>
     <loc>https://ibitbetter.space/invoice-print.html</loc>
     <lastmod>2026-12-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://ibitbetter.space/about.html</loc>
-    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -37,19 +37,13 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/183.html</loc>
-    <lastmod>2026-08-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ibitbetter.space/post/149.html</loc>
+    <loc>https://ibitbetter.space/post/187.html</loc>
     <lastmod>2026-08-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/189.html</loc>
+    <loc>https://ibitbetter.space/post/171.html</loc>
     <lastmod>2026-08-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -61,20 +55,14 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/187.html</loc>
-    <lastmod>2026-08-23</lastmod>
+    <loc>https://ibitbetter.space/post/179.html</loc>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/146.html</loc>
+    <loc>https://ibitbetter.space/post/189.html</loc>
     <lastmod>2026-08-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://ibitbetter.space/post/192.html</loc>
-    <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -85,8 +73,14 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/179.html</loc>
-    <lastmod>2026-11-27</lastmod>
+    <loc>https://ibitbetter.space/post/146.html</loc>
+    <lastmod>2026-08-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ibitbetter.space/post/183.html</loc>
+    <lastmod>2026-08-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -97,20 +91,26 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ibitbetter.space/post/165.html</loc>
+    <lastmod>2026-11-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://ibitbetter.space/post/162.html</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/171.html</loc>
+    <loc>https://ibitbetter.space/post/149.html</loc>
     <lastmod>2026-08-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ibitbetter.space/post/165.html</loc>
-    <lastmod>2026-11-03</lastmod>
+    <loc>https://ibitbetter.space/post/192.html</loc>
+    <lastmod>2026-11-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

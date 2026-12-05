@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>本机配置在线检测工具 - 查看电脑硬件与浏览器信息 | iBitBetter</title>
-<meta name="description" content="免费在线检测本机配置：浏览器、操作系统、CPU 核心数与架构、内存、屏幕分辨率、GPU 显卡型号、网络、电池、存储与媒体设备等硬件参数。纯前端本地计算，数据不上传。">
-<meta name="keywords" content="本机配置,电脑配置查看,浏览器检测,硬件信息,在线检测电脑配置,GPU型号,屏幕尺寸,网络信息,本地IP">
+<meta name="description" content="免费在线检测本机配置：浏览器、操作系统、CPU 核心数与架构、内存、屏幕分辨率与刷新率、GPU 显卡型号与 WebGPU、网络、电池、存储、媒体编解码与外设等硬件参数。纯前端本地计算，数据不上传。">
+<meta name="keywords" content="本机配置,电脑配置查看,浏览器检测,硬件信息,在线检测电脑配置,GPU型号,屏幕刷新率,WebGPU,网络信息,本地IP">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="iBitBetter">
 <meta name="theme-color" content="#3475e4">
@@ -14,14 +14,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="iBitBetter">
 <meta property="og:title" content="本机配置在线检测工具 - 查看电脑硬件与浏览器信息 | iBitBetter">
-<meta property="og:description" content="免费在线检测本机配置：浏览器、操作系统、CPU、内存、屏幕、GPU、网络、电池等硬件参数，纯前端本地计算，数据不上传。">
+<meta property="og:description" content="免费在线检测本机配置：浏览器、操作系统、CPU、内存、屏幕刷新率、GPU、WebGPU、网络、电池、编解码等硬件参数，纯前端本地计算，数据不上传。">
 <meta property="og:url" content="https://ibitbetter.space/device-info-checker.html">
 <meta property="og:image" content="https://ibitbetter.space/og-image.jpg">
 <meta property="og:locale" content="zh_CN">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="本机配置在线检测工具 - 查看电脑硬件与浏览器信息 | iBitBetter">
-<meta name="twitter:description" content="免费在线检测本机配置：浏览器、操作系统、CPU、内存、屏幕、GPU、网络、电池等硬件参数，纯前端本地计算。">
+<meta name="twitter:description" content="免费在线检测本机配置：浏览器、操作系统、CPU、内存、屏幕刷新率、GPU、网络、电池等硬件参数，纯前端本地计算。">
 <meta name="twitter:image" content="https://ibitbetter.space/og-image.jpg">
 <!-- JSON-LD: SoftwareApplication -->
 <script type="application/ld+json">
@@ -29,7 +29,7 @@
   "@context":"https://schema.org",
   "@type":"SoftwareApplication",
   "name":"本机配置信息在线检测器",
-  "description":"基于浏览器的纯前端工具，实时读取并展示本机浏览器、操作系统、CPU、内存、屏幕、GPU、网络、电池、存储、媒体设备等硬件与系统配置信息，数据本地计算不上传。",
+  "description":"基于浏览器的纯前端工具，实时读取并展示本机浏览器、操作系统、CPU、内存、屏幕分辨率与刷新率、GPU 与 WebGPU、网络、电池、存储、媒体设备与编解码等硬件与系统配置信息，数据本地计算不上传。",
   "applicationCategory":"UtilitiesApplication",
   "operatingSystem":"Web Browser",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},
@@ -38,133 +38,396 @@
 }
 </script>
 <style>
-  /* 风格对齐 ibitbetter.space / curious-websites —— 极简阅读风：白底、深灰正文、蓝强调、细线分隔、无重阴影 */
+  /* 风格对齐 ibitbetter.space —— 极简阅读风：白底、深灰正文、蓝强调、细线分隔、无重阴影 */
   :root{
     --bg:#ffffff;
     --surface:#ffffff;
+    --surface-subtle:#fafafa;
     --text:#444444;
     --muted:#757575;
-    --accent:#3475e4;          /* 主链接蓝（greyli 同款，curious 站点实际使用） */
+    --accent:#3475e4;
     --accent-hover:#21759b;
-    --accent-soft:#eef4fc;     /* 蓝色浅底（胶囊标签 / 引用块） */
-    --line:#e6e6e6;            /* 细描边 */
-    --line-strong:#d9d9d9;
+    --accent-soft:#eef4fc;
+    --line:#e6e6e6;
+    --line-strong:#d4d4d4;
     --radius:6px;
-    --ok:#1f9d55; --warn:#c8821a; --bad:#d64545;
+    --ok:#1f9d55;
+    --warn:#c8821a;
+    --bad:#d64545;
     --chip:#eef4fc;
   }
   *{box-sizing:border-box;}
   body{
-    box-sizing:border-box; min-width:200px; max-width:900px; margin:20px auto; padding:45px;
-    background:var(--bg); color:var(--text);
+    min-width:240px;
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 32px 56px;
+    background:var(--bg);
+    color:var(--text);
     font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Heiti SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
-    line-height:1.75; -webkit-font-smoothing:antialiased;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
     overflow-wrap:break-word;
   }
   header{
-    background:var(--bg); color:var(--text);
-    border-bottom:1px solid var(--line);   /* 细线分隔，替代厚重横幅 */
-    padding:30px 0 24px;
+    background:var(--bg);
+    color:var(--text);
+    border-bottom:1px solid var(--line);
+    padding:12px 0 22px;
   }
-  .wrap{max-width:1080px;margin:0 auto;}
-  header h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em;color:var(--text);}
-  header p{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.6;}
+  .wrap{width:100%;margin:0 auto;}
+  .title-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px 16px;
+  }
+  header h1{
+    margin:0;
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--text);
+  }
+  .badge-local{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ok);
+    background:#edf9f2;
+    border:1px solid #ccebd8;
+    border-radius:999px;
+    padding:2px 10px;
+  }
+  .badge-local::before{
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--ok);
+  }
+  header p{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.6;
+  }
   .toolbar{
-    display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:18px;
+  }
+  .btn-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
   }
   button{
-    font:inherit;cursor:pointer;
-    border:1px solid var(--line);border-radius:999px;   /* 胶囊按钮，呼应站点标签 */
-    background:var(--surface);color:var(--text);
-    padding:8px 16px;font-size:13.5px;font-weight:600;transition:.15s;
+    font:inherit;
+    cursor:pointer;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--surface);
+    color:var(--text);
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:600;
+    transition:background-color .15s,color .15s,border-color .15s;
+    line-height:1.4;
   }
   button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .btn-primary{border-color:var(--accent);color:var(--accent);}
-  .btn-primary:hover{background:var(--accent-soft);}
+  .btn-primary:hover{background:var(--accent);color:#fff;}
   .btn-ghost{border-color:var(--line);color:var(--muted);}
   .btn-ghost:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);}
-  main{padding:26px 0 64px;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;}
+  .search-box{
+    position:relative;
+    flex:0 1 240px;
+    min-width:180px;
+  }
+  .search-box input{
+    width:100%;
+    font:inherit;
+    font-size:13px;
+    padding:7px 30px 7px 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--surface-subtle);
+    color:var(--text);
+    transition:border-color .15s,background-color .15s;
+  }
+  .search-box input:focus{
+    background:var(--surface);
+    border-color:var(--accent);
+  }
+  .search-clear{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    padding:2px 6px;
+    font-size:13px;
+    display:none;
+  }
+  .search-clear.visible{display:block;}
+  .search-clear:hover{background:transparent;color:var(--text);border:0;}
+
+  /* 概览摘要条 */
+  .summary-strip{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:10px;
+    margin:20px 0 4px;
+  }
+  .sum-item{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--surface-subtle);
+    padding:10px 12px;
+    min-width:0;
+  }
+  .sum-k{
+    font-size:11.5px;
+    color:var(--muted);
+    margin-bottom:2px;
+  }
+  .sum-v{
+    font-size:13px;
+    font-weight:700;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+
+  main{padding:18px 0 48px;}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+    gap:18px;
+  }
   .card{
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 20px;transition:border-color .15s;   /* 无阴影，悬停仅描边变色 */
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    transition:border-color .15s;
   }
   .card:hover{border-color:var(--accent);}
+  .card.hidden{display:none;}
   .card h2{
-    margin:0 0 14px;font-size:15px;font-weight:700;color:var(--accent);
-    display:flex;align-items:center;gap:8px;
-    padding-bottom:10px;border-bottom:1px solid var(--line);
+    margin:0 0 12px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
   }
-  .card h2 .ic{font-size:15px;opacity:.85;}
-  .row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
-  .row:last-child{border-bottom:0;}
-  .row .k{color:var(--muted);flex:0 0 auto;max-width:46%;}
-  .row .v{text-align:right;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--text);}
-  .v .tag{display:inline-block;background:var(--chip);color:var(--accent);border-radius:999px;padding:1px 9px;margin:1px;font-size:11.5px;font-weight:600;}
-  .v.ok{color:var(--ok);} .v.warn{color:var(--warn);} .v.bad{color:var(--bad);}
+  .card h2 .ic{font-size:15px;opacity:.9;}
+  .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    padding:6px 4px;
+    border-bottom:1px solid var(--line);
+    font-size:13.5px;
+    border-radius:4px;
+    transition:background-color .12s;
+  }
+  .row:last-of-type{border-bottom:0;}
+  .row.hidden{display:none;}
+  .row[data-copy]{cursor:pointer;}
+  .row[data-copy]:hover{background:var(--accent-soft);}
+  .row .k{
+    color:var(--muted);
+    flex:0 0 auto;
+    max-width:44%;
+    line-height:1.55;
+  }
+  .row .v{
+    text-align:right;
+    word-break:break-word;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12.5px;
+    color:var(--text);
+    line-height:1.55;
+    flex:1 1 auto;
+  }
+  .v .tag{
+    display:inline-block;
+    background:var(--chip);
+    color:var(--accent);
+    border-radius:999px;
+    padding:1px 9px;
+    margin:1px 2px;
+    font-size:11.5px;
+    font-weight:600;
+  }
+  .v.ok{color:var(--ok);}
+  .v.warn{color:var(--warn);}
+  .v.bad{color:var(--bad);}
   .pending{color:var(--muted);font-style:italic;}
-  .note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6;padding-top:10px;border-top:1px dashed var(--line);}
-  footer{max-width:1080px;margin:0 auto;padding:0 0 44px;color:var(--muted);font-size:13px;line-height:1.7;}
-  footer code{background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:4px;}
-  @media print{
-    body{padding:0;margin:0;}
-    header{border-bottom:1px solid #ccc;}
-    .toolbar{display:none;} .card{break-inside:avoid;box-shadow:none;border-color:#ccc;}
-    .card h2{color:#000;}
+  .note{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:10px;
+    line-height:1.6;
+    padding-top:9px;
+    border-top:1px dashed var(--line);
   }
-  /* 移动端：左右留白随主页 — 收内边距、标题略缩 */
-  @media (max-width:600px){
-    body{padding:8px;}
-    header{padding:20px 0 16px;}
-    main{padding:18px 0 40px;}
-    .faq{padding:8px 0 40px;}
-    footer{padding:0 0 32px;}
-    header h1{font-size:21px;}
-    .grid{grid-template-columns:1fr;}
+  .empty-search{
+    display:none;
+    text-align:center;
+    padding:36px 16px;
+    color:var(--muted);
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+    font-size:14px;
   }
+  .empty-search.visible{display:block;}
+
+  footer{
+    width:100%;
+    margin:0 auto;
+    padding:0 0 36px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+  }
+  footer code,.faq code{
+    background:var(--accent-soft);
+    color:var(--accent);
+    padding:1px 6px;
+    border-radius:4px;
+    font-size:12.5px;
+  }
+
   /* FAQ 板块：延续极简细线风 */
-  .faq{max-width:1080px;margin:0 auto;padding:8px 0 60px;}
-  .faq h2{font-size:18px;font-weight:700;color:var(--text);margin:0 0 6px;padding-bottom:12px;border-bottom:1px solid var(--line);}
-  .faq-item{border-bottom:1px solid var(--line);padding:15px 0;}
+  .faq{width:100%;margin:0 auto;padding:8px 0 40px;}
+  .faq h2{
+    font-size:18px;
+    font-weight:700;
+    color:var(--text);
+    margin:0 0 6px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .faq-item{border-bottom:1px solid var(--line);padding:14px 0;}
   .faq-item:last-child{border-bottom:0;}
-  .faq-q{font-weight:600;color:var(--accent);font-size:14.5px;margin:0 0 7px;line-height:1.6;}
+  .faq-q{font-weight:600;color:var(--accent);font-size:14.5px;margin:0 0 6px;line-height:1.6;}
   .faq-a{color:var(--muted);font-size:13.5px;line-height:1.75;margin:0;}
+
+  /* Toast 提示 */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%) translateY(16px);
+    background:#222222;
+    color:#ffffff;
+    padding:8px 16px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s,transform .18s;
+    z-index:999;
+    max-width:90vw;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  @media print{
+    body{padding:0;margin:0;max-width:none;}
+    header{border-bottom:1px solid #ccc;}
+    .toolbar,.toast,.search-box{display:none!important;}
+    .card{break-inside:avoid;box-shadow:none;border-color:#ccc;}
+    .card h2{color:#000;}
+    .summary-strip{break-inside:avoid;}
+  }
+  @media (max-width:640px){
+    body{padding:14px 14px 36px;}
+    header{padding:8px 0 16px;}
+    header h1{font-size:20px;}
+    .search-box{flex:1 1 100%;}
+    .grid{grid-template-columns:1fr;}
+    .summary-strip{grid-template-columns:repeat(2,1fr);}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>本机配置信息探测器</h1>
-    <p>纯前端实现 · 基于浏览器标准 API 实时读取本机/浏览器配置 · 数据不上传、全部本地计算</p>
+    <div class="title-row">
+      <h1>本机配置信息探测器</h1>
+      <span class="badge-local">纯前端本地计算 · 零上传</span>
+    </div>
+    <p>基于浏览器标准 API 实时读取本机硬件、图形、显示、网络与多媒体能力（点击任意参数行可单独复制）。</p>
     <div class="toolbar">
-      <button class="btn-ghost" id="btn-home">🏠 返回首页</button>
-      <button class="btn-primary" id="btn-refresh">↻ 重新检测</button>
-      <button class="btn-ghost" id="btn-copy">📋 复制全部</button>
-      <button class="btn-ghost" id="btn-json">⬇ 导出 JSON</button>
-      <button class="btn-ghost" id="btn-md">⬇ 导出 Markdown</button>
-      <button class="btn-ghost" id="btn-print">🖨 打印 / 存 PDF</button>
+      <div class="btn-group">
+        <button class="btn-ghost" id="btn-home" type="button">🏠 返回首页</button>
+        <button class="btn-primary" id="btn-refresh" type="button">↻ 重新检测</button>
+        <button class="btn-ghost" id="btn-copy" type="button">📋 复制全部</button>
+        <button class="btn-ghost" id="btn-json" type="button">⬇ 导出 JSON</button>
+        <button class="btn-ghost" id="btn-md" type="button">⬇ 导出 Markdown</button>
+        <button class="btn-ghost" id="btn-print" type="button">🖨 打印 / 存 PDF</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="筛选参数（如 GPU、IP、AV1）" aria-label="筛选检测参数">
+        <button class="search-clear" id="search-clear" type="button" aria-label="清空筛选">✕</button>
+      </div>
+    </div>
+    <div class="summary-strip" id="summary-strip" aria-label="核心配置概览">
+      <div class="sum-item"><div class="sum-k">操作系统</div><div class="sum-v" id="sum-os">—</div></div>
+      <div class="sum-item"><div class="sum-k">浏览器</div><div class="sum-v" id="sum-browser">—</div></div>
+      <div class="sum-item"><div class="sum-k">CPU / 内存</div><div class="sum-v" id="sum-hw">—</div></div>
+      <div class="sum-item"><div class="sum-k">屏幕 / 刷新率</div><div class="sum-v" id="sum-screen">—</div></div>
+      <div class="sum-item"><div class="sum-k">GPU 显卡</div><div class="sum-v" id="sum-gpu">—</div></div>
+      <div class="sum-item"><div class="sum-k">网络状态</div><div class="sum-v" id="sum-net">—</div></div>
     </div>
   </div>
 </header>
 
 <main>
   <div class="grid" id="grid"></div>
+  <div class="empty-search" id="empty-search">没有匹配该关键词的参数项，请尝试其他关键词。</div>
 </main>
 
 <footer class="wrap">
-  说明：浏览器出于隐私保护，仅能读取部分本机信息（如 CPU 核心数、内存为近似值、GPU 经 WebGL 暴露的渲染器字符串）。
-  检测逻辑复用了开源库 <code>ua-parser-js</code>（MIT），其余基于 WebGL / Screen / Navigator / Network Information / Storage / MediaDevices 等标准 API。
+  说明：浏览器出于隐私保护，仅能读取部分本机信息（如 CPU 逻辑核心数、内存为近似值、GPU 经 WebGL / WebGPU 暴露的渲染器信息）。
+  检测逻辑复用了开源库 <code>ua-parser-js</code>（MIT），其余基于 WebGL / WebGPU / Screen / Navigator / MediaCapabilities / Network Information / Storage / MediaDevices 等标准 API。
 </footer>
 
 <section class="faq" aria-label="常见问题">
   <h2>常见问题</h2>
   <div class="faq-item">
     <p class="faq-q">这个工具会读取并上传我的数据吗？</p>
-    <p class="faq-a">不会。全部检测都在你本机的浏览器内完成，不发起任何网络请求，配置信息不会上传到任何服务器，可放心使用。</p>
+    <p class="faq-a">不会。全部检测都在你本机的浏览器内完成，不发起任何外部网络请求，配置信息不会上传到任何服务器，可放心使用。</p>
   </div>
   <div class="faq-item">
     <p class="faq-q">它能检测到哪些本机信息？</p>
-    <p class="faq-a">覆盖浏览器与操作系统、CPU 逻辑核心数与架构、内存估算、屏幕分辨率与色彩深度、GPU 渲染器型号、网络类型与带宽、电池、存储配额、摄像头/麦克风等媒体设备，以及已安装字体的抽样检测。</p>
+    <p class="faq-a">覆盖浏览器与操作系统（含 UA-CH 高熵版本）、CPU 逻辑核心数与架构、内存估算、屏幕分辨率/刷新率/色域/HDR、GPU 渲染器型号与 WebGPU 支持、网络类型与带宽、电池、存储配额、视频/音频编解码能力、摄像头/麦克风等媒体设备，以及已安装字体的抽样检测。</p>
   </div>
   <div class="faq-item">
     <p class="faq-q">为什么内存只显示到 8GB 上限、数值不够准确？</p>
@@ -172,11 +435,11 @@
   </div>
   <div class="faq-item">
     <p class="faq-q">为什么电池状态显示「不支持」？</p>
-    <p class="faq-a">Battery Status API 已在 Chrome 等现代浏览器中被移除，绝大多数环境下无法读取电池信息，显示「不支持」属于正常现象，并非工具故障。</p>
+    <p class="faq-a">Battery Status API 已在 Firefox、Safari 等现代浏览器中移除，部分桌面环境下也无法读取电池信息，显示「不支持」属于正常现象，并非工具故障。</p>
   </div>
   <div class="faq-item">
     <p class="faq-q">支持哪些浏览器？本地 IP 一定能获取到吗？</p>
-    <p class="faq-a">任何现代浏览器（Chrome、Edge、Firefox、Safari 等）均可正常使用。本地 IP 通过 WebRTC 候选地址获取，部分浏览器出于隐私会限制该项，可能为空或获取不到，属正常情况。</p>
+    <p class="faq-a">任何现代浏览器（Chrome、Edge、Firefox、Safari 等）均可正常使用。本地 IP 通过 WebRTC 候选地址获取，现代浏览器通常会使用 <code>.local</code> mDNS 地址替代真实局域网 IP 或直接限制该项，属于正常隐私保护机制。</p>
   </div>
 </section>
 <script type="application/ld+json">
@@ -184,14 +447,16 @@
   "@context":"https://schema.org",
   "@type":"FAQPage",
   "mainEntity":[
-    {"@type":"Question","name":"这个工具会读取并上传我的数据吗？","acceptedAnswer":{"@type":"Answer","text":"不会。全部检测都在你本机的浏览器内完成，不发起任何网络请求，配置信息不会上传到任何服务器，可放心使用。"}},
-    {"@type":"Question","name":"它能检测到哪些本机信息？","acceptedAnswer":{"@type":"Answer","text":"覆盖浏览器与操作系统、CPU 逻辑核心数与架构、内存估算、屏幕分辨率与色彩深度、GPU 渲染器型号、网络类型与带宽、电池、存储配额、摄像头/麦克风等媒体设备，以及已安装字体的抽样检测。"}},
+    {"@type":"Question","name":"这个工具会读取并上传我的数据吗？","acceptedAnswer":{"@type":"Answer","text":"不会。全部检测都在你本机的浏览器内完成，不发起任何外部网络请求，配置信息不会上传到任何服务器，可放心使用。"}},
+    {"@type":"Question","name":"它能检测到哪些本机信息？","acceptedAnswer":{"@type":"Answer","text":"覆盖浏览器与操作系统（含 UA-CH 高熵版本）、CPU 逻辑核心数与架构、内存估算、屏幕分辨率/刷新率/色域/HDR、GPU 渲染器型号与 WebGPU 支持、网络类型与带宽、电池、存储配额、视频/音频编解码能力、摄像头/麦克风等媒体设备，以及已安装字体的抽样检测。"}},
     {"@type":"Question","name":"为什么内存只显示到 8GB 上限、数值不够准确？","acceptedAnswer":{"@type":"Answer","text":"出于隐私保护，浏览器对 deviceMemory 接口有上限限制（通常封顶 8GB），且返回的是粗略估算值，并非真实物理内存容量。"}},
-    {"@type":"Question","name":"为什么电池状态显示「不支持」？","acceptedAnswer":{"@type":"Answer","text":"Battery Status API 已在 Chrome 等现代浏览器中被移除，绝大多数环境下无法读取电池信息，显示「不支持」属于正常现象，并非工具故障。"}},
-    {"@type":"Question","name":"支持哪些浏览器？本地 IP 一定能获取到吗？","acceptedAnswer":{"@type":"Answer","text":"任何现代浏览器（Chrome、Edge、Firefox、Safari 等）均可正常使用。本地 IP 通过 WebRTC 候选地址获取，部分浏览器出于隐私会限制该项，可能为空或获取不到，属正常情况。"}}
+    {"@type":"Question","name":"为什么电池状态显示「不支持」？","acceptedAnswer":{"@type":"Answer","text":"Battery Status API 已在 Firefox、Safari 等现代浏览器中移除，部分桌面环境下也无法读取电池信息，显示「不支持」属于正常现象，并非工具故障。"}},
+    {"@type":"Question","name":"支持哪些浏览器？本地 IP 一定能获取到吗？","acceptedAnswer":{"@type":"Answer","text":"任何现代浏览器（Chrome、Edge、Firefox、Safari 等）均可正常使用。本地 IP 通过 WebRTC 候选地址获取，现代浏览器通常会使用 .local mDNS 地址替代真实局域网 IP 或直接限制该项，属于正常隐私保护机制。"}}
   ]
 }
 </script>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ===== ua-parser-js (开源, MIT) 内联开始 ===== -->
 <script>
@@ -205,62 +470,149 @@
 <script>
 "use strict";
 (function(){
-  const $ = (id)=>document.getElementById(id);
+  const $ = (id) => document.getElementById(id);
   const NA = "—";
-  const report = {}; // { sectionTitle: [[label,value], ...] }
+  let report = {}; // { sectionTitle: [[label, plainValue], ...] }
+  let currentRunId = 0;
+  let toastTimer = null;
+  let rafHandle = null;
 
   // ---------- 工具函数 ----------
-  function rowHTML(label, value, id, cls){
-    const v = (value===undefined||value===null||value==="") ? NA : value;
+  function escHTML(str){
+    return String(str)
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;")
+      .replace(/'/g,"&#39;");
+  }
+
+  function showToast(msg){
+    const el = $("toast");
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+  }
+
+  function copyText(text, okMsg){
+    if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+      navigator.clipboard.writeText(text).then(
+        ()=>showToast(okMsg || "已复制到剪贴板"),
+        ()=>fallbackCopy(text, okMsg)
+      );
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+
+  function fallbackCopy(text, okMsg){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly","");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(ok ? (okMsg || "已复制到剪贴板") : "复制失败，请手动复制");
+    }catch(_){
+      showToast("当前环境不支持自动复制");
+    }
+  }
+
+  function rowHTML(label, value, id, cls, isRawHTML, copyable = true){
+    const empty = (value===undefined||value===null||value==="");
+    const display = empty ? NA : (isRawHTML ? String(value) : escHTML(value));
     const idAttr = id ? ` id="${id}"` : "";
-    const clsAttr = cls ? ` class="${cls}"` : "";
-    return `<div class="row"><span class="k">${label}</span><span class="v"${idAttr}${clsAttr}>${v}</span></div>`;
+    const clsAttr = cls ? ` class="v ${cls}"` : ` class="v"`;
+    const copyAttr = copyable ? ` data-copy="1" title="点击复制此项"` : "";
+    return `<div class="row"${copyAttr} data-label="${escHTML(label)}"><span class="k">${escHTML(label)}</span><span${clsAttr}${idAttr}>${display}</span></div>`;
   }
+
   function cardHTML(title, icon, rows, note){
-    return `<section class="card"><h2><span class="ic">${icon}</span>${title}</h2>${rows.join("")}${note?`<div class="note">${note}</div>`:""}</section>`;
+    return `<section class="card" data-section="${escHTML(title)}"><h2><span class="ic">${icon}</span>${escHTML(title)}</h2>${rows.join("")}${note?`<div class="note">${escHTML(note)}</div>`:""}</section>`;
   }
-  function setVal(id, value, cls){
-    const el = $(id); if(!el) return;
-    el.textContent = (value===undefined||value===null||value==="") ? NA : value;
-    if(cls) el.className = "v "+cls;
+
+  function setVal(id, value, cls, runId){
+    if(runId !== undefined && runId !== currentRunId) return;
+    const el = $(id);
+    if(!el) return;
+    el.textContent = (value===undefined||value===null||value==="") ? NA : String(value);
+    el.className = cls ? ("v " + cls) : "v";
   }
+
+  function setSummary(id, value){
+    const el = $(id);
+    if(el) el.textContent = (value===undefined||value===null||value==="") ? NA : String(value);
+  }
+
+  function updateReportField(section, label, newValue){
+    if(!report[section]) return;
+    report[section] = report[section].map(([k, v]) => k === label ? [k, newValue] : [k, v]);
+  }
+
   function fmtBytes(n){
     if(n===undefined||n===null||isNaN(n)) return NA;
-    const u=["B","KB","MB","GB","TB"]; let i=0; let v=n;
+    const u=["B","KB","MB","GB","TB"];
+    let i=0, v=Number(n);
     while(v>=1024 && i<u.length-1){v/=1024;i++;}
     return (i===0?v:v.toFixed(2))+" "+u[i];
   }
-  function tags(arr){ return (arr||[]).map(x=>`<span class="tag">${x}</span>`).join("")||NA; }
+
+  function tagsHTML(arr){
+    if(!arr || !arr.length) return NA;
+    return arr.map(x=>`<span class="tag">${escHTML(x)}</span>`).join("");
+  }
 
   // ---------- 1. 浏览器 ----------
   function buildBrowser(){
     const ua = new UAParser().getResult();
     const nav = navigator;
     const browserTxt = (ua.browser.name||NA)+(ua.browser.version?(" "+ua.browser.version):"");
+    setSummary("sum-browser", browserTxt);
+
+    const dntTxt = (nav.doNotTrack==="1"||nav.doNotTrack==="yes") ? "开启" :
+                   ((nav.doNotTrack==="0"||nav.doNotTrack==="no") ? "关闭" : "未设置");
+    const langs = nav.languages && nav.languages.length ? nav.languages : [];
+
     const rows = [
-      ["浏览器", browserTxt, "val-browser", null],
-      ["渲染引擎", (ua.engine.name||NA)+(ua.engine.version?(" "+ua.engine.version):""), null, null],
-      ["浏览器厂商", nav.vendor||NA, null, null],
-      ["主要语言", nav.language||NA, null, null],
-      ["支持的语言", tags(nav.languages||[]), null, null],
-      ["Cookie 启用", nav.cookieEnabled?"是":"否", null, "ok"],
-      ["Do Not Track", nav.doNotTrack==="1"||nav.doNotTrack==="yes"?"开启":(nav.doNotTrack==="0"||nav.doNotTrack==="no"?"关闭":"未设置"), null, null],
-      ["在线状态", nav.onLine?"在线":"离线", null, nav.onLine?"ok":"bad"],
-      ["User-Agent", nav.userAgent||NA, null, null],
+      ["浏览器", browserTxt, "val-browser", null, false],
+      ["渲染引擎", (ua.engine.name||NA)+(ua.engine.version?(" "+ua.engine.version):""), null, null, false],
+      ["浏览器厂商", nav.vendor||NA, null, null, false],
+      ["主要语言", nav.language||NA, null, null, false],
+      ["支持的语言", langs.length ? tagsHTML(langs) : NA, null, null, langs.length>0],
+      ["Cookie 启用", nav.cookieEnabled?"是":"否", null, nav.cookieEnabled?"ok":"bad", false],
+      ["Do Not Track", dntTxt, null, null, false],
+      ["在线状态", nav.onLine?"在线":"离线", "val-online", nav.onLine?"ok":"bad", false],
+      ["PDF 内置预览", nav.pdfViewerEnabled===true?"支持":(nav.pdfViewerEnabled===false?"不支持":NA), null, null, false],
+      ["User-Agent", nav.userAgent||NA, null, null, false]
     ];
-    report["浏览器"] = rows.map(r=>{
-      // "支持的语言" 在 rows 里是 tags() HTML，导出需纯文本
-      if(r[0]==="支持的语言") return [r[0], (nav.languages||[]).join(", ")||NA];
-      return [r[0],r[1]];
-    });
-    return cardHTML("浏览器", "🌐", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3])));
+    report["浏览器"] = [
+      ["浏览器", browserTxt],
+      ["渲染引擎", (ua.engine.name||NA)+(ua.engine.version?(" "+ua.engine.version):"")],
+      ["浏览器厂商", nav.vendor||NA],
+      ["主要语言", nav.language||NA],
+      ["支持的语言", langs.join(", ")||NA],
+      ["Cookie 启用", nav.cookieEnabled?"是":"否"],
+      ["Do Not Track", dntTxt],
+      ["在线状态", nav.onLine?"在线":"离线"],
+      ["PDF 内置预览", nav.pdfViewerEnabled===true?"支持":(nav.pdfViewerEnabled===false?"不支持":NA)],
+      ["User-Agent", nav.userAgent||NA]
+    ];
+    return cardHTML("浏览器", "🌐", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])));
   }
 
   // ---------- 2. 操作系统 ----------
   function buildOS(){
     const ua = new UAParser().getResult();
     const nav = navigator;
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || NA;
+    let tz = NA;
+    try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || NA; }catch(_){}
     const offMin = new Date().getTimezoneOffset();
     const offSign = offMin<=0?"+":"-";
     const offH = Math.floor(Math.abs(offMin)/60);
@@ -268,17 +620,19 @@
     const offStr = (offMin===0?"UTC":`UTC${offSign}${offH}${offM?(":"+String(offM).padStart(2,"0")):""}`)+` (${offMin} 分钟)`;
     const plat = (nav.userAgentData && nav.userAgentData.platform) ? nav.userAgentData.platform : (nav.platform||NA);
     const osName = (ua.os.name||NA)+(ua.os.version?(" "+ua.os.version):"");
+    setSummary("sum-os", osName);
+
     const rows = [
-      ["操作系统", osName, "val-os", null],
-      ["系统平台", plat, "val-platform", null],
-      ["CPU 架构", ua.cpu.architecture||NA, "val-arch", null],
-      ["时区", tz, null, null],
-      ["时区偏移", offStr, null, null],
-      ["系统语言", nav.language||NA, null, null],
+      ["操作系统", osName, "val-os", null, false],
+      ["系统平台", plat, "val-platform", null, false],
+      ["CPU 架构", ua.cpu.architecture||NA, "val-arch", null, false],
+      ["时区", tz, null, null, false],
+      ["时区偏移", offStr, null, null, false],
+      ["系统语言", nav.language||NA, null, null, false]
     ];
     report["操作系统"] = rows.map(r=>[r[0],r[1]]);
-    return cardHTML("操作系统", "🖥", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3])),
-      "UA 字符串在现代浏览器已「冻结」(Win11 仍报 Win10)，结果由 User-Agent Client Hints 异步回填更准值。");
+    return cardHTML("操作系统", "🖥", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "现代浏览器对 UA 字符串进行了「冻结」(如 Win11 仍报 Win10)，支持时会通过 User-Agent Client Hints 异步回填更准确的 OS 与架构。");
   }
 
   // ---------- 3. 硬件 ----------
@@ -287,327 +641,696 @@
     const nav = navigator;
     const dm = nav.deviceMemory;
     const cores = nav.hardwareConcurrency;
-    const touch = nav.maxTouchPoints||0;
+    const touch = nav.maxTouchPoints || 0;
     const uad = nav.userAgentData;
     const isMobile = uad && uad.mobile;
     const type = ua.device.type || (isMobile ? "移动设备" : (touch>0 ? "触屏设备" : "桌面设备"));
+
+    const coresTxt = cores ? (cores+" 核") : "未暴露";
+    const memTxt = dm ? (dm+" GB（浏览器近似值，上限通常 8GB）") : "未暴露";
+    setSummary("sum-hw", (cores?cores+"核":"?核") + " / " + (dm?dm+"GB":"未知内存"));
+
     const rows = [
-      ["CPU 逻辑核心数", cores?cores+" 核":"未暴露", "val-cores", null],
-      ["内存容量(估算)", dm?dm+" GB（浏览器近似值，上限通常 8GB）":"未暴露", null, null],
-      ["设备类型", type, null, null],
-      ["设备品牌", ua.device.vendor||NA, null, null],
-      ["设备型号", ua.device.model||NA, "val-model", null],
-      ["最大触控点数", touch, null, null],
+      ["CPU 逻辑核心数", coresTxt, "val-cores", null, false],
+      ["内存容量(估算)", memTxt, null, null, false],
+      ["设备类型", type, null, null, false],
+      ["设备品牌", ua.device.vendor||NA, null, null, false],
+      ["设备型号", ua.device.model||NA, "val-model", null, false],
+      ["最大触控点数", String(touch), null, null, false]
     ];
     report["硬件"] = rows.map(r=>[r[0],r[1]]);
-    return cardHTML("硬件", "⚙", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3])),
-      "CPU 为逻辑核心数；内存为浏览器近似值(Chromium 上限 8GB)，真实内存需系统级权限。");
+    return cardHTML("硬件", "⚙", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "CPU 为逻辑线程数；内存为浏览器隐私上限估算值（Chromium 最高 8GB），真实物理内存需系统级权限。");
   }
 
   // ---------- 4. 屏幕与显示 ----------
+  function matchMediaCheck(q){
+    try{ return window.matchMedia && window.matchMedia(q).matches; }catch(_){ return false; }
+  }
+  function getColorGamut(){
+    if(matchMediaCheck("(color-gamut: rec2020)")) return "Rec.2020 (广色域)";
+    if(matchMediaCheck("(color-gamut: p3)")) return "Display P3 (广色域)";
+    if(matchMediaCheck("(color-gamut: srgb)")) return "sRGB";
+    return NA;
+  }
   function buildScreen(){
     const s = screen, w = window;
-    const dpr = w.devicePixelRatio||1;
-    const orient = s.orientation||{};
-    const vv = w.visualViewport||{};
+    const dpr = w.devicePixelRatio || 1;
+    const orient = s.orientation || {};
+    const vv = w.visualViewport || {};
+    const physW = Math.round(s.width * dpr);
+    const physH = Math.round(s.height * dpr);
+    const hdrSupport = matchMediaCheck("(dynamic-range: high)") ? "支持 HDR" : "标准动态范围 (SDR)";
+    const gamut = getColorGamut();
+    const resTxt = s.width + " × " + s.height + " px";
+    setSummary("sum-screen", physW + "×" + physH + " (检测刷新率中)");
+
     const rows = [
-      ["屏幕分辨率", s.width+" × "+s.height+" px"],
-      ["可用分辨率", s.availWidth+" × "+s.availHeight+" px"],
-      ["可用区域偏移", (s.availLeft!=null&&s.availTop!=null)?(s.availLeft+", "+s.availTop):NA],
-      ["色彩深度", s.colorDepth+" bit"],
-      ["像素比 DPR", dpr+"×"],
-      ["物理像素(估算)", Math.round(s.width*dpr)+" × "+Math.round(s.height*dpr)+" px"],
-      ["当前视口", w.innerWidth+" × "+w.innerHeight+" px"],
-      ["屏幕方向", orient.type||(s.width>s.height?"landscape-primary":"portrait-primary")],
-      ["方向角度", orient.angle!=null?orient.angle+"°":NA],
-      ["页面缩放", vv.scale!=null?(vv.scale+"×"):NA],
+      ["屏幕分辨率", resTxt, null, null, false],
+      ["可用分辨率", s.availWidth+" × "+s.availHeight+" px", null, null, false],
+      ["可用区域偏移", (s.availLeft!=null&&s.availTop!=null)?(s.availLeft+", "+s.availTop):NA, null, null, false],
+      ["色彩深度", s.colorDepth!=null?(s.colorDepth+" bit"):NA, null, null, false],
+      ["色彩空间", gamut, null, null, false],
+      ["HDR 支持", hdrSupport, null, hdrSupport.includes("HDR")?"ok":null, false],
+      ["像素比 DPR", dpr+"×", null, null, false],
+      ["物理像素(估算)", physW+" × "+physH+" px", null, null, false],
+      ["屏幕刷新率(估算)", `<span class="pending" id="val-fps">测量中…</span>`, null, null, true],
+      ["当前视口", w.innerWidth+" × "+w.innerHeight+" px", "val-viewport", null, false],
+      ["屏幕方向", orient.type||(s.width>s.height?"landscape-primary":"portrait-primary"), null, null, false],
+      ["方向角度", orient.angle!=null?(orient.angle+"°"):NA, null, null, false],
+      ["页面缩放", vv.scale!=null?(vv.scale.toFixed(2).replace(/\.00$/,"")+"×"):NA, "val-zoom", null, false]
     ];
-    report["屏幕与显示"] = rows.map(r=>[r[0],r[1]]);
-    return cardHTML("屏幕与显示", "📐", rows.map(r=>rowHTML(r[0],r[1])),
-      "物理像素 = CSS 像素 × DPR；可用分辨率/偏移来自 screen，部分浏览器不暴露 availLeft/Top。");
+    report["屏幕与显示"] = rows.map(r=>[r[0], r[0]==="屏幕刷新率(估算)"?"测量中…":r[1]]);
+    return cardHTML("屏幕与显示", "📐", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "刷新率通过 requestAnimationFrame 采样约 600ms 估算；部分省电模式或后台标签页会降频至 30/60 Hz。");
   }
 
-  // ---------- 5. GPU / 图形 (WebGL) ----------
+  function probeRefreshRate(runId){
+    if(rafHandle) cancelAnimationFrame(rafHandle);
+    if(typeof requestAnimationFrame !== "function"){
+      setVal("val-fps", "不支持", "warn", runId);
+      updateReportField("屏幕与显示", "屏幕刷新率(估算)", "不支持");
+      return;
+    }
+    const timestamps = [];
+    const start = performance.now();
+    function step(ts){
+      if(runId !== currentRunId) return;
+      timestamps.push(ts);
+      if(ts - start < 650 && timestamps.length < 180){
+        rafHandle = requestAnimationFrame(step);
+      } else {
+        if(timestamps.length < 4){
+          setVal("val-fps", "样本不足", "warn", runId);
+          updateReportField("屏幕与显示", "屏幕刷新率(估算)", "样本不足");
+          return;
+        }
+        const elapsed = timestamps[timestamps.length - 1] - timestamps[0];
+        const rawFps = ((timestamps.length - 1) * 1000) / elapsed;
+        const common = [24, 30, 48, 50, 60, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+        let snapped = Math.round(rawFps);
+        for(const c of common){
+          if(Math.abs(rawFps - c) <= Math.max(2, c * 0.04)){ snapped = c; break; }
+        }
+        const txt = `${snapped} Hz（实测 ${rawFps.toFixed(1)} fps）`;
+        setVal("val-fps", txt, snapped >= 90 ? "ok" : null, runId);
+        updateReportField("屏幕与显示", "屏幕刷新率(估算)", txt);
+        const s = screen, dpr = window.devicePixelRatio || 1;
+        setSummary("sum-screen", `${Math.round(s.width*dpr)}×${Math.round(s.height*dpr)} · ${snapped}Hz`);
+      }
+    }
+    rafHandle = requestAnimationFrame(step);
+  }
+
+  // ---------- 5. GPU / 图形 (WebGL + WebGPU) ----------
   function buildGPU(){
-    let vendor="未暴露", renderer="未暴露", ver=NA, glsl=NA, maxTex=NA, maxVP=NA, maxRB=NA;
+    let vendor="未暴露", renderer="未暴露", ver=NA, glsl=NA, maxTex=null, maxVP=NA, maxRB=null;
     let gpuName="", glKind="";
     try{
       const cv=document.createElement("canvas");
       const gl2=cv.getContext("webgl2");
       const gl=gl2||cv.getContext("webgl")||cv.getContext("experimental-webgl");
-      glKind = gl2 ? "WebGL2" : (gl ? "WebGL1" : "");
+      glKind = gl2 ? "WebGL 2.0" : (gl ? "WebGL 1.0" : "");
       if(gl){
         const dbg=gl.getExtension("WEBGL_debug_renderer_info");
         if(dbg){
           vendor=gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL)||vendor;
           renderer=gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)||renderer;
         }else{
-          // 降级：部分浏览器因隐私屏蔽 unmasked，改用裸 RENDERER/VENDOR
           vendor=gl.getParameter(gl.VENDOR)||vendor;
           renderer=gl.getParameter(gl.RENDERER)||renderer;
         }
         ver=gl.getParameter(gl.VERSION)||NA;
         glsl=gl.getParameter(gl.SHADING_LANGUAGE_VERSION)||NA;
-        maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE)||NA;
+        maxTex=gl.getParameter(gl.MAX_TEXTURE_SIZE);
         const vp=gl.getParameter(gl.MAX_VIEWPORT_DIMS);
-        maxVP=(vp&&vp.length&&typeof vp.join==="function")?vp.join(" × "):NA;   // 防 Int32Array/非数组差异导致整卡失败
-        maxRB=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||NA;
-      } else { vendor="浏览器不支持 WebGL"; renderer="浏览器不支持 WebGL"; }
-    }catch(e){ vendor="检测失败"; renderer=String(e&&e.message||e); }
-    // 从 ANGLE 渲染器字符串提取可读 GPU 名称
-    // 例: ANGLE (Intel, Intel(R) Iris(R) Xe Graphics, OpenGL 4.1)
-    //     ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)
+        maxVP=(vp&&vp.length)?Array.prototype.slice.call(vp).join(" × "):NA;
+        maxRB=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+      } else {
+        vendor="浏览器不支持 WebGL";
+        renderer="浏览器不支持 WebGL";
+      }
+    }catch(e){
+      vendor="检测失败";
+      renderer=String(e&&e.message||e);
+    }
+
     if(renderer && renderer!=="未暴露" && /ANGLE/i.test(renderer)){
-      const m=/ANGLE\s*\((.+)\)/.exec(renderer);   // 贪婪到最后一个 )，避免 GPU 名里的 (R) 截断
+      const m=/ANGLE\s*\((.+)\)/.exec(renderer);
       if(m){
         const parts=m[1].split(/\s*,\s*/);
         if(parts.length>=2) gpuName=parts[1].trim();
       }
     }
+    const displayGPU = gpuName || renderer;
+    setSummary("sum-gpu", displayGPU);
+
+    const maxTexTxt = (typeof maxTex === "number" && maxTex > 0) ? (maxTex + " px") : NA;
+    const maxRBTxt = (typeof maxRB === "number" && maxRB > 0) ? (maxRB + " px") : NA;
+
     const rows = [
-      ["GPU 厂商", vendor],
-      ["GPU 型号", gpuName||renderer],
-      ["原始渲染器", renderer],
-      ["WebGL 版本", ver],
-      ["WebGL 类型", glKind||NA],
-      ["GLSL 版本", glsl],
-      ["最大纹理尺寸", maxTex?maxTex+" px":NA],
-      ["最大渲染缓冲", maxRB?maxRB+" px":NA],
-      ["最大视口尺寸", maxVP],
+      ["GPU 厂商", vendor, null, null, false],
+      ["GPU 型号", displayGPU, null, null, false],
+      ["原始渲染器", renderer, null, null, false],
+      ["WebGL 类型", glKind||"不支持", null, glKind?"ok":"warn", false],
+      ["WebGL 版本", ver, null, null, false],
+      ["GLSL 版本", glsl, null, null, false],
+      ["WebGPU 状态", `<span class="pending" id="val-webgpu">检测中…</span>`, null, null, true],
+      ["最大纹理尺寸", maxTexTxt, null, null, false],
+      ["最大渲染缓冲", maxRBTxt, null, null, false],
+      ["最大视口尺寸", maxVP, null, null, false]
     ];
-    report["GPU / 图形"] = rows.map(r=>[r[0],r[1]]);
-    return cardHTML("GPU / 图形", "🎨", rows.map(r=>rowHTML(r[0],r[1])),
-      "优先用 WebGL2 + 调试扩展取 unmasked 渲染器，并从 ANGLE 字符串解析出可读 GPU 名称；部分浏览器因隐私会混淆为 ANGLE/Generic。");
+    report["GPU / 图形"] = rows.map(r=>[r[0], r[0]==="WebGPU 状态"?"检测中…":r[1]]);
+    return cardHTML("GPU / 图形", "🎨", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "优先用 WebGL2 调试扩展提取显卡型号，并异步探测 WebGPU 适配器信息；部分浏览器出于隐私会隐藏真实显卡名。");
+  }
+
+  function probeWebGPU(runId){
+    if(!navigator.gpu || typeof navigator.gpu.requestAdapter !== "function"){
+      setVal("val-webgpu", "不支持", "warn", runId);
+      updateReportField("GPU / 图形", "WebGPU 状态", "不支持");
+      return;
+    }
+    navigator.gpu.requestAdapter().then(async (adapter)=>{
+      if(runId !== currentRunId) return;
+      if(!adapter){
+        setVal("val-webgpu", "API 存在但无可用适配器", "warn", runId);
+        updateReportField("GPU / 图形", "WebGPU 状态", "API 存在但无可用适配器");
+        return;
+      }
+      let info = adapter.info || null;
+      if(!info && typeof adapter.requestAdapterInfo === "function"){
+        try{ info = await adapter.requestAdapterInfo(); }catch(_){}
+      }
+      if(runId !== currentRunId) return;
+      const parts = [];
+      if(info){
+        if(info.vendor) parts.push(info.vendor);
+        if(info.architecture) parts.push(info.architecture);
+        if(info.description) parts.push(info.description);
+      }
+      const txt = parts.length ? ("支持 (" + parts.join(" / ") + ")") : "支持";
+      setVal("val-webgpu", txt, "ok", runId);
+      updateReportField("GPU / 图形", "WebGPU 状态", txt);
+    }).catch(()=>{
+      setVal("val-webgpu", "受限或初始化失败", "warn", runId);
+      updateReportField("GPU / 图形", "WebGPU 状态", "受限或初始化失败");
+    });
   }
 
   // ---------- 6. 网络 ----------
   function buildNetwork(){
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const eff = c && c.effectiveType ? c.effectiveType.toUpperCase() : NA;
+    const dl = c && c.downlink!=null ? (c.downlink+" Mbps") : NA;
+    const netSummary = navigator.onLine ? (eff!==NA ? `在线 · ${eff}${dl!==NA?" ("+dl+")":""}` : "在线") : "离线";
+    setSummary("sum-net", netSummary);
+
     const rows = [
-      ["连接类型(effective)", c&&c.effectiveType?c.effectiveType:NA],
-      ["网络类型", c&&c.type?c.type:NA],
-      ["预估下行带宽", c&&c.downlink!=null?c.downlink+" Mbps":NA],
-      ["往返时延 RTT", c&&c.rtt!=null?c.rtt+" ms":NA],
-      ["省流量模式", c&&c.saveData?"开启":"关闭/未启用"],
-      ["本地 IP (WebRTC)", `<span class="pending" id="val-localip">检测中…</span>`],
+      ["连接类型(effective)", eff, null, null, false],
+      ["网络类型", c&&c.type?c.type:NA, null, null, false],
+      ["预估下行带宽", dl, null, null, false],
+      ["往返时延 RTT", c&&c.rtt!=null?(c.rtt+" ms"):NA, null, null, false],
+      ["省流量模式", c&&c.saveData?"开启":"关闭/未启用", null, null, false],
+      ["本地 IP (WebRTC)", `<span class="pending" id="val-localip">检测中…</span>`, null, null, true]
     ];
-    report["网络"] = rows.filter(r=>r[0]!=="本地 IP (WebRTC)").map(r=>[r[0],r[1]]);
-    report["网络"].push(["本地 IP (WebRTC)","检测中…"]);
-    return cardHTML("网络", "🌐", rows.map(r=>rowHTML(r[0],r[1])),
-      "本地 IP 通过 WebRTC 候选地址获取，通常为局域网地址；部分浏览器已限制。");
+    report["网络"] = rows.map(r=>[r[0], r[0]==="本地 IP (WebRTC)"?"检测中…":r[1]]);
+    return cardHTML("网络", "📡", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "Network Information API 仅部分浏览器支持；现代浏览器默认用 .local mDNS 隐藏真实局域网 IP。");
   }
+
   function probeLocalIP(){
     return new Promise(resolve=>{
-      const ips=new Set();
-      const RPC=window.RTCPeerConnection||window.webkitRTCPeerConnection;
-      if(!RPC){resolve([]);return;}
+      const ips = new Set();
+      const mdns = new Set();
+      const RPC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+      if(!RPC){ resolve({ips:[], mdns:[], unsupported:true}); return; }
+      let done = false;
+      let pc = null;
+      let timer = null;
+      function finish(){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        try{ if(pc) pc.close(); }catch(_){}
+        resolve({ips:[...ips], mdns:[...mdns], unsupported:false});
+      }
       try{
-        const pc=new RPC({iceServers:[]});
+        pc = new RPC({iceServers:[]});
         pc.createDataChannel("");
-        pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>resolve([]));
-        pc.onicecandidate=(e)=>{
-          if(!e.candidate){return;}
-          const m=/([0-9]{1,3}(\.[0-9]{1,3}){3})/.exec(e.candidate.candidate||"");
-          if(m) ips.add(m[1]);
+        pc.onicecandidate = (e)=>{
+          if(!e.candidate){ finish(); return; }
+          const cand = e.candidate.candidate || "";
+          const ipv4 = /\b([0-9]{1,3}(\.[0-9]{1,3}){3})\b/.exec(cand);
+          if(ipv4) ips.add(ipv4[1]);
+          const md = /\b([a-zA-Z0-9-]+\.local)\b/.exec(cand);
+          if(md) mdns.add(md[1]);
+          const ipv6 = /\b([0-9a-fA-F:]{2,39}:[0-9a-fA-F:]{1,39})\b/.exec(cand);
+          if(ipv6 && ipv6[1].includes(":")) ips.add(ipv6[1]);
         };
-        setTimeout(()=>{try{pc.close();}catch(_){}},2000);
-        setTimeout(()=>resolve([...ips]),1800);
-      }catch(_){resolve([]);}
+        pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>finish());
+        timer = setTimeout(finish, 1800);
+      }catch(_){
+        finish();
+      }
     });
   }
 
   // ---------- 7. 电池 ----------
   function buildBattery(){
-    const rows = [["电池状态", `<span class="pending" id="val-battery">检测中…</span>`]];
+    const rows = [["电池状态", `<span class="pending" id="val-battery">检测中…</span>`, null, null, true]];
     report["电池"] = [["电池状态","检测中…"]];
-    return cardHTML("电池", "🔋", rows.map(r=>rowHTML(r[0],r[1])),
-      "Battery Status API 已在现代浏览器(如 Chrome)中移除，多数环境将显示「不支持」。");
+    return cardHTML("电池", "🔋", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "Battery Status API 已在部分浏览器中被移除，显示「不支持」属正常现象。");
   }
-  function probeBattery(){
-    if(navigator.getBattery){
+  function probeBattery(runId){
+    if(typeof navigator.getBattery === "function"){
       navigator.getBattery().then(b=>{
         const txt=`${Math.round(b.level*100)}% · ${b.charging?"充电中":"未充电"}`;
-        setVal("val-battery",txt,"ok");
-        report["电池"]=[["电池状态",txt]];
-      }).catch(()=>{ setVal("val-battery","读取失败"); report["电池"]=[["电池状态","读取失败"]]; });
+        setVal("val-battery",txt,"ok",runId);
+        if(runId === currentRunId) updateReportField("电池","电池状态",txt);
+      }).catch(()=>{
+        setVal("val-battery","读取失败","warn",runId);
+        if(runId === currentRunId) updateReportField("电池","电池状态","读取失败");
+      });
     } else {
-      setVal("val-battery","不支持 (API 已移除)","warn");
-      report["电池"]=[["电池状态","不支持 (API 已移除)"]];
+      setVal("val-battery","不支持 (API 已移除)","warn",runId);
+      updateReportField("电池","电池状态","不支持 (API 已移除)");
     }
   }
 
   // ---------- 8. 存储 ----------
   function buildStorage(){
-    const rows = [["存储空间估算", `<span class="pending" id="val-storage">检测中…</span>`]];
-    report["存储"] = [["存储空间估算","检测中…"]];
-    return cardHTML("存储", "💾", rows.map(r=>rowHTML(r[0],r[1])),
+    let lsOk = false, idbOk = false;
+    try{
+      const k = "__ibit_test__";
+      localStorage.setItem(k,"1");
+      localStorage.removeItem(k);
+      lsOk = true;
+    }catch(_){}
+    try{ idbOk = !!window.indexedDB; }catch(_){}
+
+    const rows = [
+      ["存储空间估算", `<span class="pending" id="val-storage">检测中…</span>`, null, null, true],
+      ["LocalStorage", lsOk?"可用":"受限/不可用", null, lsOk?"ok":"warn", false],
+      ["IndexedDB", idbOk?"支持":"不支持", null, idbOk?"ok":"warn", false]
+    ];
+    report["存储"] = [
+      ["存储空间估算","检测中…"],
+      ["LocalStorage", lsOk?"可用":"受限/不可用"],
+      ["IndexedDB", idbOk?"支持":"不支持"]
+    ];
+    return cardHTML("存储", "💾", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
       "显示浏览器可用持久化存储配额（含已用空间），基于 Storage Manager API。");
   }
-  function probeStorage(){
-    if(navigator.storage && navigator.storage.estimate){
+  function probeStorage(runId){
+    if(navigator.storage && typeof navigator.storage.estimate === "function"){
       navigator.storage.estimate().then(q=>{
         const txt=`已用 ${fmtBytes(q.usage)} / 配额 ${fmtBytes(q.quota)}`;
-        setVal("val-storage",txt);
-        report["存储"]=[["存储空间估算",txt]];
-      }).catch(()=>{ setVal("val-storage","读取失败"); report["存储"]=[["存储空间估算","读取失败"]]; });
+        setVal("val-storage",txt,null,runId);
+        if(runId === currentRunId) updateReportField("存储","存储空间估算",txt);
+      }).catch(()=>{
+        setVal("val-storage","读取失败","warn",runId);
+        if(runId === currentRunId) updateReportField("存储","存储空间估算","读取失败");
+      });
     } else {
-      setVal("val-storage","不支持","warn");
-      report["存储"]=[["存储空间估算","不支持"]];
+      setVal("val-storage","不支持","warn",runId);
+      updateReportField("存储","存储空间估算","不支持");
     }
   }
 
-  // ---------- 9. 媒体设备 ----------
-  function buildMedia(){
-    const rows = [["摄像头 / 麦克风 / 扬声器", `<span class="pending" id="val-media">检测中…</span>`]];
-    report["媒体设备"] = [["摄像头 / 麦克风 / 扬声器","检测中…"]];
-    return cardHTML("媒体设备", "🎥", rows.map(r=>rowHTML(r[0],r[1])),
-      "数量为设备数；点击「重新检测」旁无权限时名称可能为空，授权后可见具体设备名。");
+  // ---------- 9. 媒体设备与编解码 ----------
+  function checkCodecSupport(){
+    const v = document.createElement("video");
+    const a = document.createElement("audio");
+    const checkV = (mime) => {
+      if(!v || typeof v.canPlayType !== "function") return NA;
+      const res = v.canPlayType(mime);
+      return res === "probably" ? "支持 (probably)" : (res === "maybe" ? "可能支持" : "不支持");
+    };
+    const checkA = (mime) => {
+      if(!a || typeof a.canPlayType !== "function") return NA;
+      const res = a.canPlayType(mime);
+      return res === "probably" ? "支持 (probably)" : (res === "maybe" ? "可能支持" : "不支持");
+    };
+    return {
+      h264: checkV('video/mp4; codecs="avc1.42E01E"'),
+      hevc: checkV('video/mp4; codecs="hvc1.1.6.L93.B0"'),
+      vp9:  checkV('video/webm; codecs="vp9"'),
+      av1:  checkV('video/mp4; codecs="av01.0.04M.08"'),
+      aac:  checkA('audio/mp4; codecs="mp4a.40.2"'),
+      opus: checkA('audio/webm; codecs="opus"'),
+      flac: checkA('audio/flac')
+    };
   }
-  function probeMedia(){
-    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices){ setVal("val-media","不支持","warn"); report["媒体设备"]=[["摄像头 / 麦克风 / 扬声器","不支持"]]; return; }
+
+  function getAudioHardware(){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return {sr:NA, ch:NA};
+      const ctx = new AC();
+      const sr = ctx.sampleRate ? (ctx.sampleRate + " Hz") : NA;
+      const ch = (ctx.destination && ctx.destination.maxChannelCount) ? (ctx.destination.maxChannelCount + " 声道") : NA;
+      if(typeof ctx.close === "function") ctx.close().catch(()=>{});
+      return {sr, ch};
+    }catch(_){
+      return {sr:NA, ch:NA};
+    }
+  }
+
+  function buildMedia(){
+    const codecs = checkCodecSupport();
+    const audioHW = getAudioHardware();
+    const clsFor = (s) => s.startsWith("支持") ? "ok" : (s === "不支持" ? "warn" : null);
+
+    const rows = [
+      ["摄像头 / 麦克风 / 扬声器", `<span class="pending" id="val-media">检测中…</span>`, null, null, true],
+      ["音频采样率 / 声道", `${audioHW.sr} / ${audioHW.ch}`, null, null, false],
+      ["H.264 (AVC) 解码", codecs.h264, null, clsFor(codecs.h264), false],
+      ["H.265 (HEVC) 解码", codecs.hevc, null, clsFor(codecs.hevc), false],
+      ["VP9 解码", codecs.vp9, null, clsFor(codecs.vp9), false],
+      ["AV1 解码", codecs.av1, null, clsFor(codecs.av1), false],
+      ["AAC / Opus / FLAC", `${codecs.aac.split(" ")[0]} / ${codecs.opus.split(" ")[0]} / ${codecs.flac.split(" ")[0]}`, null, null, false]
+    ];
+    report["媒体与编解码"] = [
+      ["摄像头 / 麦克风 / 扬声器","检测中…"],
+      ["音频采样率 / 声道", `${audioHW.sr} / ${audioHW.ch}`],
+      ["H.264 (AVC) 解码", codecs.h264],
+      ["H.265 (HEVC) 解码", codecs.hevc],
+      ["VP9 解码", codecs.vp9],
+      ["AV1 解码", codecs.av1],
+      ["AAC / Opus / FLAC", `${codecs.aac} / ${codecs.opus} / ${codecs.flac}`]
+    ];
+    return cardHTML("媒体与编解码", "🎥", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "未授权媒体权限时仅显示设备数量；编解码能力基于浏览器原生媒体容器检测。");
+  }
+
+  function probeMedia(runId){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices){
+      setVal("val-media","不支持","warn",runId);
+      updateReportField("媒体与编解码","摄像头 / 麦克风 / 扬声器","不支持");
+      return;
+    }
     navigator.mediaDevices.enumerateDevices().then(devs=>{
       const c={videoinput:0,audioinput:0,audiooutput:0};
       devs.forEach(d=>{ if(c[d.kind]!=null) c[d.kind]++; });
       const txt=`📷 ${c.videoinput} · 🎤 ${c.audioinput} · 🔊 ${c.audiooutput}`;
-      setVal("val-media",txt);
-      report["媒体设备"]=[["摄像头 / 麦克风 / 扬声器",`视频输入 ${c.videoinput} / 音频输入 ${c.audioinput} / 音频输出 ${c.audiooutput}`]];
-    }).catch(()=>{ setVal("val-media","读取失败"); report["媒体设备"]=[["摄像头 / 麦克风 / 扬声器","读取失败"]]; });
+      setVal("val-media",txt,null,runId);
+      if(runId === currentRunId){
+        updateReportField("媒体与编解码","摄像头 / 麦克风 / 扬声器",`视频输入 ${c.videoinput} / 音频输入 ${c.audioinput} / 音频输出 ${c.audiooutput}`);
+      }
+    }).catch(()=>{
+      setVal("val-media","读取失败","warn",runId);
+      if(runId === currentRunId) updateReportField("媒体与编解码","摄像头 / 麦克风 / 扬声器","读取失败");
+    });
+  }
+
+  // ---------- 10. 特性与偏好 ----------
+  function buildCapabilities(){
+    const hasWasm = typeof WebAssembly === "object";
+    const hasSW = "serviceWorker" in navigator;
+    const hasRTC = !!(window.RTCPeerConnection || window.webkitRTCPeerConnection);
+    const hasSAB = typeof SharedArrayBuffer === "function";
+    const isDark = matchMediaCheck("(prefers-color-scheme: dark)");
+    const reducedMotion = matchMediaCheck("(prefers-reduced-motion: reduce)");
+    const hasBT = "bluetooth" in navigator;
+    const hasUSB = "usb" in navigator;
+    const hasHID = "hid" in navigator;
+
+    let gpCount = 0;
+    try{
+      if(navigator.getGamepads){
+        const gps = navigator.getGamepads();
+        for(let i=0;i<gps.length;i++){ if(gps[i]) gpCount++; }
+      }
+    }catch(_){}
+
+    const rows = [
+      ["WebAssembly", hasWasm?"支持":"不支持", null, hasWasm?"ok":"warn", false],
+      ["WebRTC", hasRTC?"支持":"不支持", null, hasRTC?"ok":"warn", false],
+      ["Service Worker", hasSW?"支持":"不支持", null, hasSW?"ok":"warn", false],
+      ["SharedArrayBuffer", hasSAB?"可用":"不可用（需跨源隔离）", null, hasSAB?"ok":null, false],
+      ["系统外观偏好", isDark?"深色模式 (Dark)":"浅色模式 (Light)", null, null, false],
+      ["减弱动态效果", reducedMotion?"开启 (reduce)":"未开启", null, null, false],
+      ["外设接口支持", `Bluetooth ${hasBT?"✓":"✗"} · USB ${hasUSB?"✓":"✗"} · HID ${hasHID?"✓":"✗"}`, null, null, false],
+      ["已连接游戏手柄", gpCount ? (gpCount + " 个") : "0 个", null, gpCount?"ok":null, false]
+    ];
+    report["特性与偏好"] = rows.map(r=>[r[0],r[1]]);
+    return cardHTML("特性与偏好", "🧩", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4])),
+      "展示浏览器关键运行时 API、系统无障碍/外观偏好及外设接口可用性。");
+  }
+
+  // ---------- 11. 字体 ----------
+  function buildFonts(){
+    const testFonts=[
+      "Microsoft YaHei","微软雅黑","SimSun","宋体","SimHei","黑体","KaiTi","楷体",
+      "Arial","Times New Roman","Courier New","Helvetica","Verdana","Tahoma","Calibri","Consolas","Segoe UI",
+      "PingFang SC","苹方","Hiragino Sans GB","Heiti SC","Source Han Sans CN","Noto Sans CJK SC","Roboto","Ubuntu"
+    ];
+    const baseFonts=["monospace","sans-serif","serif"];
+    const cv=document.createElement("canvas");
+    const ctx=cv.getContext("2d");
+    const text="mmmmmmmmmmlli中文测试";
+    const size=72;
+    const baseWidths = {};
+    if(ctx){
+      for(const base of baseFonts){
+        ctx.font = `${size}px ${base}`;
+        baseWidths[base] = ctx.measureText(text).width;
+      }
+    }
+    function installed(font){
+      if(!ctx) return false;
+      for(const base of baseFonts){
+        ctx.font = `${size}px "${font}", ${base}`;
+        if(ctx.measureText(text).width !== baseWidths[base]) return true;
+      }
+      return false;
+    }
+    const found = testFonts.filter(installed);
+    const rows = [["已安装字体(抽样)", found.length ? tagsHTML(found) : "未检测到常见字体", null, null, found.length>0]];
+    report["字体"] = [["已安装字体(抽样)", found.join("、")||"未检测到常见字体"]];
+    return cardHTML("字体", "🔤", rows.map(r=>rowHTML(r[0],r[1],r[2],r[3],r[4],false)),
+      "通过 Canvas 量度对比检测系统是否安装常见字体（仅抽样，非完整列表）。");
   }
 
   // ---------- User-Agent Client Hints (高熵) 异步回填 ----------
-  // UA 字符串在 Chrome 113+/Win11 已「冻结」，UA-CH 是拿真实 OS 版本/架构/型号的唯一可靠手段
-  function probeUACH(){
+  function probeUACH(runId){
     const uad = navigator.userAgentData;
     if(!uad || typeof uad.getHighEntropyValues !== "function") return;
     uad.getHighEntropyValues([
       "architecture","bitness","model","platform","platformVersion","fullVersionList","wow64"
     ]).then(h=>{
+      if(runId !== currentRunId) return;
       const plat = h.platform || "";
       const pv = h.platformVersion || "";
       if(plat){
         let osName = plat;
         if(/windows/i.test(plat)){
-          // platformVersion major >=13 即 Windows 11
           const major = parseInt((pv||"0").split(".")[0],10) || 0;
           osName = major>=13 ? "Windows 11" : (major>0 ? "Windows 10" : "Windows");
         } else if(/mac/i.test(plat)){ osName="macOS"; }
         else if(/chrom/i.test(plat)){ osName="Chrome OS"; }
         else if(/android/i.test(plat)){ osName="Android"; }
         const osTxt = osName + (pv?(" "+pv):"");
-        setVal("val-os", osTxt);
-        report["操作系统"] = report["操作系统"].map(r=>r[0]==="操作系统" ? [r[0],osTxt] : r);
+        setVal("val-os", osTxt, null, runId);
+        setSummary("sum-os", osTxt);
+        updateReportField("操作系统","操作系统",osTxt);
+
         const platTxt = plat + (h.wow64?" (WoW64)":"");
-        setVal("val-platform", platTxt);
-        report["操作系统"] = report["操作系统"].map(r=>r[0]==="系统平台" ? [r[0],platTxt] : r);
+        setVal("val-platform", platTxt, null, runId);
+        updateReportField("操作系统","系统平台",platTxt);
       }
       if(h.architecture){
         const arch = h.architecture + (h.bitness?("-"+h.bitness):"");
-        setVal("val-arch", arch);
-        report["操作系统"] = report["操作系统"].map(r=>r[0]==="CPU 架构" ? [r[0],arch] : r);
+        setVal("val-arch", arch, null, runId);
+        updateReportField("操作系统","CPU 架构",arch);
       }
       if(h.model){
-        setVal("val-model", h.model);
-        report["硬件"] = report["硬件"].map(r=>r[0]==="设备型号" ? [r[0],h.model] : r);
+        setVal("val-model", h.model, null, runId);
+        updateReportField("硬件","设备型号",h.model);
       }
-      if(h.fullVersionList){
-        // 优先取具体品牌(Google Chrome/Microsoft Edge 等)，排除 Not*/GREASE/Chromium 前缀占位；
-        // 纯 Chromium 浏览器才会只剩 Chromium，此时回退取它
+      if(h.fullVersionList && h.fullVersionList.length){
         const skip = /^(Not|GREASE|Chromium)/i;
         let main = h.fullVersionList.find(b=>!skip.test(b.brand));
-        if(!main) main = h.fullVersionList.find(b=>/Chromium/i.test(b.brand));
         if(main){
           const txt = main.brand + " " + main.version;
-          setVal("val-browser", txt);
-          report["浏览器"] = report["浏览器"].map(r=>r[0]==="浏览器" ? [r[0],txt] : r);
+          setVal("val-browser", txt, null, runId);
+          setSummary("sum-browser", txt);
+          updateReportField("浏览器","浏览器",txt);
         }
       }
     }).catch(()=>{});
   }
 
-  // ---------- 10. 字体 ----------
-  function buildFonts(){
-    const testFonts=["Microsoft YaHei","微软雅黑","SimSun","宋体","SimHei","黑体","KaiTi","楷体",
-      "Arial","Times New Roman","Courier New","Helvetica","Verdana","Tahoma","Calibri","Consolas","Segoe UI",
-      "PingFang SC","苹方","Hiragino Sans GB","Heiti SC","Source Han Sans CN","Noto Sans CJK SC","Roboto","Ubuntu"];
-    const baseFonts=["monospace","sans-serif","serif"];
-    const cv=document.createElement("canvas"); const ctx=cv.getContext("2d");
-    const text="mmmmmmmmmmlli中文测试"; const size=72;
-    function installed(font){
-      for(const base of baseFonts){
-        ctx.font=size+"px "+base; const wBase=ctx.measureText(text).width;
-        ctx.font=size+"px "+font+","+base; const wTest=ctx.measureText(text).width;
-        if(wBase!==wTest) return true;
+  // ---------- 筛选功能 ----------
+  function applyFilter(){
+    const q = ($("search-input").value || "").trim().toLowerCase();
+    const clearBtn = $("search-clear");
+    if(clearBtn) clearBtn.classList.toggle("visible", q.length > 0);
+    const cards = document.querySelectorAll("#grid .card");
+    let visibleCards = 0;
+    cards.forEach(card => {
+      if(!q){
+        card.classList.remove("hidden");
+        card.querySelectorAll(".row").forEach(r => r.classList.remove("hidden"));
+        visibleCards++;
+        return;
       }
-      return false;
-    }
-    const found=testFonts.filter(installed);
-    const rows = [["已安装字体(抽样)", found.length?tags(found):"未检测到常见字体"]];
-    report["字体"] = [["已安装字体(抽样)", found.join("、")||"未检测到常见字体"]];
-    return cardHTML("字体", "🔤", rows.map(r=>rowHTML(r[0],r[1])),
-      "通过 Canvas 量度对比检测系统是否安装常见字体，仅抽样，非完整列表。");
-  }
-
-  // ---------- 渲染 ----------
-  function render(){
-    const grid=$("grid");
-    grid.innerHTML =
-      buildBrowser()+buildOS()+buildHardware()+buildScreen()+buildGPU()+
-      buildNetwork()+buildBattery()+buildStorage()+buildMedia()+buildFonts();
-    // 异步探测
-    probeLocalIP().then(ips=>{
-      const txt = ips.length?ips.join(", "):"未获取到(受限/无 STUN)";
-      setVal("val-localip",txt, ips.length?"ok":"warn");
-      report["网络"]=report["网络"].map(r=>r[0]==="本地 IP (WebRTC)"?[r[0],txt]:r);
+      const secMatch = (card.dataset.section || "").toLowerCase().includes(q);
+      let rowHits = 0;
+      card.querySelectorAll(".row").forEach(r => {
+        const hit = secMatch || r.textContent.toLowerCase().includes(q);
+        r.classList.toggle("hidden", !hit);
+        if(hit) rowHits++;
+      });
+      card.classList.toggle("hidden", rowHits === 0);
+      if(rowHits > 0) visibleCards++;
     });
-    probeBattery();
-    probeStorage();
-    probeMedia();
-    probeUACH();
+    const emptyEl = $("empty-search");
+    if(emptyEl) emptyEl.classList.toggle("visible", visibleCards === 0 && q.length > 0);
   }
 
-  // ---------- 导出 ----------
+  // ---------- 主渲染 ----------
+  function render(){
+    const runId = ++currentRunId;
+    report = {};
+    const grid = $("grid");
+    grid.innerHTML =
+      buildBrowser() +
+      buildOS() +
+      buildHardware() +
+      buildScreen() +
+      buildGPU() +
+      buildNetwork() +
+      buildBattery() +
+      buildStorage() +
+      buildMedia() +
+      buildCapabilities() +
+      buildFonts();
+
+    applyFilter();
+
+    probeLocalIP().then(res=>{
+      if(runId !== currentRunId) return;
+      let txt = "未获取到(受限/无 STUN)";
+      let cls = "warn";
+      if(res.unsupported){
+        txt = "不支持 WebRTC";
+      } else if(res.ips.length){
+        txt = res.ips.join(", ");
+        cls = "ok";
+      } else if(res.mdns.length){
+        txt = res.mdns.join(", ") + "（mDNS 隐私保护）";
+        cls = "ok";
+      }
+      setVal("val-localip", txt, cls, runId);
+      updateReportField("网络","本地 IP (WebRTC)", txt);
+    });
+    probeRefreshRate(runId);
+    probeWebGPU(runId);
+    probeBattery(runId);
+    probeStorage(runId);
+    probeMedia(runId);
+    probeUACH(runId);
+  }
+
+  // ---------- 导出与交互 ----------
   function reportText(md){
     const lines=[];
+    const nowStr = new Date().toLocaleString();
     if(md){
       lines.push("# 本机配置信息报告");
-      lines.push("生成时间: "+new Date().toLocaleString());
+      lines.push("生成时间: " + nowStr);
       lines.push("");
       for(const sec in report){
-        lines.push("## "+sec);
-        report[sec].forEach(([k,v])=>lines.push("- **"+k+"**: "+v));
+        lines.push("## " + sec);
+        report[sec].forEach(([k,v])=>lines.push("- **" + k + "**: " + v));
         lines.push("");
       }
     }else{
-      lines.push("本机配置信息报告（生成时间 "+new Date().toLocaleString()+"）");
+      lines.push("本机配置信息报告（生成时间 " + nowStr + "）");
       for(const sec in report){
-        lines.push("\n【"+sec+"】");
-        report[sec].forEach(([k,v])=>lines.push("  "+k+"："+v));
+        lines.push("\n【" + sec + "】");
+        report[sec].forEach(([k,v])=>lines.push("  " + k + "：" + v));
       }
     }
     return lines.join("\n");
   }
+
   function download(name, content, type){
-    const blob=new Blob([content],{type:type});
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    const blob = new Blob([content], {type:type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
   }
 
+  // 事件委托：点击任意参数行复制该项
+  $("grid").addEventListener("click", (e)=>{
+    const row = e.target.closest(".row[data-copy]");
+    if(!row) return;
+    const label = row.dataset.label || "";
+    const valEl = row.querySelector(".v");
+    const val = valEl ? valEl.textContent.trim() : "";
+    if(!val || val === NA) return;
+    copyText(`${label}: ${val}`, `已复制「${label}」`);
+  });
+
   $("btn-home").addEventListener("click", ()=>{ window.location.href = "https://ibitbetter.space"; });
-  $("btn-refresh").addEventListener("click", render);
+  $("btn-refresh").addEventListener("click", ()=>{
+    render();
+    showToast("已重新检测本机配置");
+  });
   $("btn-copy").addEventListener("click", ()=>{
-    const txt=reportText(false);
-    navigator.clipboard.writeText(txt).then(
-      ()=>alert("已复制全部配置信息到剪贴板"),
-      ()=>prompt("复制失败，请手动复制：", txt)
-    );
+    copyText(reportText(false), "已复制全部配置信息到剪贴板");
   });
   $("btn-json").addEventListener("click", ()=>{
-    download("device-info.json", JSON.stringify({generatedAt:new Date().toISOString(), data:report}, null, 2), "application/json");
+    download("device-info.json", JSON.stringify({generatedAt:new Date().toISOString(), data:report}, null, 2), "application/json;charset=utf-8");
+    showToast("已导出 device-info.json");
   });
   $("btn-md").addEventListener("click", ()=>{
-    download("device-info.md", reportText(true), "text/markdown");
+    download("device-info.md", reportText(true), "text/markdown;charset=utf-8");
+    showToast("已导出 device-info.md");
   });
   $("btn-print").addEventListener("click", ()=>window.print());
+
+  $("search-input").addEventListener("input", applyFilter);
+  $("search-clear").addEventListener("click", ()=>{
+    $("search-input").value = "";
+    applyFilter();
+    $("search-input").focus();
+  });
+
+  // 实时视口 & 在线状态监听
+  let resizeTimer = null;
+  window.addEventListener("resize", ()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{
+      const vp = window.innerWidth + " × " + window.innerHeight + " px";
+      setVal("val-viewport", vp);
+      updateReportField("屏幕与显示","当前视口",vp);
+      const vv = window.visualViewport;
+      if(vv && vv.scale != null){
+        const z = vv.scale.toFixed(2).replace(/\.00$/,"")+"×";
+        setVal("val-zoom", z);
+        updateReportField("屏幕与显示","页面缩放",z);
+      }
+    }, 150);
+  });
+
+  function updateOnlineState(){
+    const on = navigator.onLine;
+    setVal("val-online", on ? "在线" : "离线", on ? "ok" : "bad");
+    updateReportField("浏览器","在线状态", on ? "在线" : "离线");
+    setSummary("sum-net", on ? "在线" : "离线");
+  }
+  window.addEventListener("online", updateOnlineState);
+  window.addEventListener("offline", updateOnlineState);
 
   render();
 })();

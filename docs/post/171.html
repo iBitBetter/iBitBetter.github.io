@@ -148,7 +148,7 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
    @PARA1 VARCHAR(100)
 ) WITH  RECOMPILE
 </code></pre>
-<p><strong>WITH RECOMPILE</strong>确实可以强制重新编译执行计划，但会带来额外的编译开销，不适合频繁调用的存储过程。更好的做法是使用sp_recompile或更新统计信息。</p>
+<p><strong>WITH RECOMPILE</strong> 确实可以强制重新编译执行计划，但会带来额外的编译开销，不适合频繁调用的存储过程。更好的做法是使用sp_recompile或更新统计信息。</p>
 <p>在 SQL Server 中，<code class="notranslate">sp_recompile</code> 是一个系统存储过程，用于强制重新编译特定的存储过程、触发器或表的下一次执行。以下是具体使用方法和注意事项：</p>
 <p><strong>注意事项</strong></p>
 <ol>

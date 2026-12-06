@@ -125,7 +125,7 @@
 
 大部分你要找的书籍，豆瓣读书都有对应的书籍页面。可以复制豆瓣上的 **ISBN**，到 Z-Library 搜索对应的电子书。
 
-可以看着这个 [豆瓣阅读增强插件](https://github.com/iBitBetter/douban-ebook-plus) [Detail](https://ibitbetter.github.io/douban-ebook-plus-landing.html)
+可以看着这个 [豆瓣阅读增强插件](https://github.com/iBitBetter/douban-ebook-plus) [插件主页](https://ibitbetter.space/douban-ebook-plus-landing.html)
 
 ## SaltyLeo 的书架
 

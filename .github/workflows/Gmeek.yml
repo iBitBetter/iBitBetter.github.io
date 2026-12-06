@@ -1,0 +1,203 @@
+name: build Gmeek
+
+on:
+  workflow_dispatch:
+  issues:
+    types: [opened, edited]
+  push:
+    paths:
+      - 'static/**'      # ← 上传/改动图片或静态工具页就自动重建并发布
+  schedule:
+    - cron: "0 16 * * *"
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+# 并发控制：同一 issue 连续编辑时，取消旧的未完成 build，只保留最新一次。
+# deploy job 已有独立的 pages 并发组（不取消，保证部署串行安全）。
+concurrency:
+  group: gmeek-build-${{ github.event_name == 'issues' && github.event.issue.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Generate blog
+    runs-on: ubuntu-24.04
+    if: ${{ github.event.repository.owner.id == github.event.sender.id || github.event_name == 'schedule' }}
+    permissions: write-all
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Get config.json
+        run: |
+          echo "====== check config.json file ======"
+          cat config.json
+          echo "====== check config.json end  ======"
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.8
+
+      - name: Clone source code
+        run: |
+          GMEEK_VERSION=$(jq -r ".GMEEK_VERSION" config.json)
+          git clone --depth 1 https://github.com/iBitBetter/Gmeek.git /opt/Gmeek
+
+      - name: Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-gmeek-v1
+          restore-keys: |
+            ${{ runner.os }}-pip-gmeek-
+
+      - name: Install dependencies
+        run: |
+          pip install -r /opt/Gmeek/requirements.txt
+
+      - name: Generate new html
+        run: |
+          cp -r ./* /opt/Gmeek/
+          cd /opt/Gmeek/
+          python Gmeek.py ${{ secrets.GITHUB_TOKEN }} ${{ github.repository }} --issue_number '${{ github.event.issue.number }}'
+          cp -a /opt/Gmeek/docs ${{ github.workspace }}
+          cp -a /opt/Gmeek/backup ${{ github.workspace }}
+          cp /opt/Gmeek/blogBase.json ${{ github.workspace }}
+
+      - name: Generate sitemap.xml
+        run: |
+          python3 << 'EOF'
+          import os, re, subprocess, datetime
+
+          SITE_URL = "https://ibitbetter.space"
+          OUTPUTS = ["docs/sitemap.xml", "static/sitemap.xml"]
+
+          SKIP_ROOT_FILES = {
+              "index.html",
+              "privacy.html",
+              "terms.html",
+              "google475e77f4cf90814b.html",
+          }
+          EXCLUDE_RE = re.compile(r"""
+              ^baidu_verify.*\.html$
+              |^page\d+\.html$
+              |^tag\.html$
+              |^tags/
+              |^now\.html$
+              |^404\.html$
+              |^search\.html$
+              |sitemap
+          """, re.VERBOSE)
+
+          def get_lastmod(filepath):
+              try:
+                  result = subprocess.run(
+                      ["git", "log", "-1", "--format=%ci", "--", filepath],
+                      capture_output=True, text=True
+                  )
+                  if result.stdout.strip():
+                      return result.stdout.strip()[:10]
+              except Exception:
+                  pass
+              return datetime.date.today().isoformat()
+
+          def get_priority(url_path):
+              if url_path == "/":
+                  return "1.0"
+              if "/post/" in url_path:
+                  return "0.8"
+              return "0.5"
+
+          def get_changefreq(url_path):
+              if url_path == "/":
+                  return "daily"
+              if "/post/" in url_path:
+                  return "weekly"
+              return "monthly"
+
+          urls = [{
+              "loc": SITE_URL + "/",
+              "lastmod": get_lastmod("docs/index.html") if os.path.exists("docs/index.html") else datetime.date.today().isoformat(),
+              "changefreq": "daily",
+              "priority": "1.0",
+          }]
+
+          if os.path.exists("docs"):
+              for root, dirs, files in os.walk("docs"):
+                  dirs[:] = sorted(d for d in dirs if not d.startswith(".") and d != "node_modules")
+                  for fname in sorted(files):
+                      if not fname.endswith(".html"):
+                          continue
+                      if root == "docs" and fname in SKIP_ROOT_FILES:
+                          continue
+                      fpath = os.path.join(root, fname)
+                      relpath = os.path.relpath(fpath, "docs").replace("\\", "/")
+                      if EXCLUDE_RE.search(relpath) or "sitemap" in fname.lower():
+                          continue
+                      url_path = "/" + relpath
+                      urls.append({
+                          "loc": SITE_URL + url_path,
+                          "lastmod": get_lastmod(fpath),
+                          "changefreq": get_changefreq(url_path),
+                          "priority": get_priority(url_path),
+                      })
+
+          lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+          for u in urls:
+              lines.append("  <url>")
+              lines.append(f"    <loc>{u['loc']}</loc>")
+              if u["lastmod"]:
+                  lines.append(f"    <lastmod>{u['lastmod']}</lastmod>")
+              lines.append(f"    <changefreq>{u['changefreq']}</changefreq>")
+              lines.append(f"    <priority>{u['priority']}</priority>")
+              lines.append("  </url>")
+          lines.append("</urlset>\n")
+          xml_content = "\n".join(lines)
+
+          for out in OUTPUTS:
+              os.makedirs(os.path.dirname(out), exist_ok=True)
+              with open(out, "w", encoding="utf-8") as f:
+                  f.write(xml_content)
+
+          print(f"sitemap.xml 生成完成，共 {len(urls)} 个 URL")
+          EOF
+
+      - name: update html
+        run: |
+          git config --local user.email "$(jq -r ".email" config.json)"
+          git config --local user.name "${{ github.repository_owner }}"
+          git add .
+          git commit -a -m '🎉auto update by Gmeek action' || echo "nothing to commit"
+          git push || echo "nothing to push"
+          sleep 3
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: 'docs/.'
+
+  deploy:
+    name: Deploy blog
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

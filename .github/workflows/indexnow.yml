@@ -1,0 +1,73 @@
+name: IndexNow
+
+on:
+  workflow_run:
+    workflows: ["build Gmeek"]
+    types: [completed]
+  schedule:
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow-submit
+  cancel-in-progress: true
+
+jobs:
+  indexnow:
+    name: Submit URLs to IndexNow
+    runs-on: ubuntu-24.04
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Submit URLs to IndexNow
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          echo "====== IndexNow URL Submission ======"
+          echo "Trigger event: $EVENT_NAME"
+
+          CORE_URLS="https://ibitbetter.space/ https://ibitbetter.space/curious-websites.html https://ibitbetter.space/device-info-checker.html https://ibitbetter.space/douban-ebook-plus-landing.html https://ibitbetter.space/invoice-print.html"
+
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            NEW_POST=$(git diff --name-only HEAD~1 HEAD 2>/dev/null \
+              | grep -oE 'docs/post/[0-9]+\.html' | head -1 | grep -oE '[0-9]+')
+            if [ -n "$NEW_POST" ]; then
+              echo ">> 检测到新文章/更新文章 issue #$NEW_POST，提交该文章 + 首页"
+              python indexnow_submit.py --issue "$NEW_POST" \
+                --key 71b5d089ae59435baeb387c61542e1e1 \
+                --host ibitbetter.space
+            else
+              echo ">> 未检测到文章改动，提交首页 + 核心工具页"
+              python indexnow_submit.py \
+                --urls $CORE_URLS \
+                --key 71b5d089ae59435baeb387c61542e1e1 \
+                --host ibitbetter.space
+            fi
+          else
+            echo ">> 定时/手动触发，提交首页 + 核心工具页"
+            python indexnow_submit.py \
+              --urls $CORE_URLS \
+              --key 71b5d089ae59435baeb387c61542e1e1 \
+              --host ibitbetter.space
+          fi
+
+      - name: Submission result
+        run: |
+          echo "====== IndexNow submission completed ======"
+          echo "Verify at: https://www.bing.com/webmasters"
+          echo "Key file: https://ibitbetter.space/71b5d089ae59435baeb387c61542e1e1.txt"
